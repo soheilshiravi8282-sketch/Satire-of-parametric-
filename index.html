@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StairForge</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4f6;--fg:#1c2530;--pn:#fff;--bd:#d3d9e0;--accent:#1769aa;--sk1:#dfe8f1;--sk2:#f6f8fa}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--fg:#e3e8ed;--pn:#1c242d;--bd:#33404d;--sk1:#0d1319;--sk2:#222d38}}
+:root[data-theme="dark"]{--bg:#12171d;--fg:#e3e8ed;--pn:#1c242d;--bd:#33404d;--sk1:#0d1319;--sk2:#222d38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.8 Tahoma,Vazirmatn,sans-serif}
+main{max-width:1200px;margin:auto;padding:12px}h1{font-size:19px;margin:6px 0}h2{font-size:15px;margin:0 0 7px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:10px 0}
+canvas{width:100%;height:58vh;min-height:340px;display:block;border-radius:8px;background:linear-gradient(var(--sk1),var(--sk2));touch-action:none;cursor:grab}
+.ct{display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center;margin:7px 0}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.field{display:flex;flex-direction:column;gap:2px;font-size:12px}.field input,.field select,button{font:inherit;color:var(--fg);background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:5px 8px;min-width:0}
+button{cursor:pointer}.btns{display:flex;flex-wrap:wrap;gap:6px}.btns button{flex:1}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:4px 8px;text-align:center}th{background:var(--bg)}
+.sc{overflow-x:auto}.sm{font-size:12px;opacity:.86}.warn{padding:8px;border-radius:7px;background:#fff0d7;color:#704500;margin-top:8px;display:none}
+@media(max-width:700px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}canvas{height:48vh;min-height:310px}}
+summary{cursor:pointer;font-weight:700;margin-bottom:6px}.cw{position:relative;padding:6px}.vb{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:5px;flex-wrap:wrap}.vb button{padding:3px 9px;font-size:12px;opacity:.93}.lg{position:absolute;bottom:12px;inset-inline-start:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;background:var(--pn);border:1px solid var(--bd);border-radius:7px;padding:3px 8px;opacity:.93}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+</style></head><body><main>
+<h1>دستگاه پله چرخشی — طراحی پارامتریک ۱، ۲، ۳ و ۴ بازو</h1>
+<div class="pn"><details open><summary>پارامترها</summary>
+<div class="fields">
+<div class="field"><label for="arms">تعداد بازو</label><select id="arms"><option value="1">۱ بازو — مستقیم</option><option value="2">۲ بازو — U شکل</option><option value="3">۳ بازو — رفت‌وبرگشتی</option><option value="4" selected>۴ بازو — دور چاه</option></select></div>
+<div class="field"><label for="height">ارتفاع کف تا کف (m)</label><input id="height" type="number" min="1.8" max="6" step=".01" value="3.20"></div>
+<div class="field"><label for="risers">تعداد کل ارتفاع‌ها</label><input id="risers" type="number" min="4" max="40" step="1" value="20"></div>
+<div class="field"><label for="mode">تقسیم ارتفاع‌ها بین بازوها</label><select id="mode"><option value="auto">خودکار (مساوی)</option><option value="man">دستی: بازوهای ۱و۳ ≠ ۲و۴</option></select></div>
+<div class="field"><label for="nA">ارتفاع‌ها در بازوهای ۱ و ۳</label><input id="nA" type="number" min="1" max="30" step="1" value="6" disabled></div>
+<div class="field"><label for="nB">ارتفاع‌ها در بازوهای ۲ و ۴</label><input id="nB" type="number" min="1" max="30" step="1" value="4" disabled></div>
+<div class="field"><label for="width">عرض مفید بازو (m)</label><input id="width" type="number" min=".7" max="2" step=".05" value="1.10"></div>
+<div class="field"><label for="tread">کف پله (m)</label><input id="tread" type="number" min=".22" max=".38" step=".01" value=".28"></div>
+<div class="field"><label for="landing">طول پاگرد (m)</label><input id="landing" type="number" min=".8" max="2.5" step=".05" value="1.10"></div>
+<div class="field"><label for="openingX">عرض چاه پله (m)</label><input id="openingX" type="number" min=".4" max="4" step=".05" value=".90"></div>
+<div class="field"><label for="openingZ">طول چاه پله (m)</label><input id="openingZ" type="number" min=".4" max="4" step=".05" value="1.20"></div>
+<div class="field"><label for="slab">ضخامت دال (m)</label><input id="slab" type="number" min=".10" max=".30" step=".01" value=".15"></div>
+<div class="field"><label for="rootDia">قطر میلگرد ریشه (mm)</label><input id="rootDia" type="number" min="8" max="25" step="1" value="14"></div>
+<div class="field"><label for="rootCount">تعداد میلگرد ریشه در هر بازو</label><input id="rootCount" type="number" min="2" max="12" step="1" value="5"></div>
+<div class="field"><label for="anchor">طول مهاری نمایشی هر انتها (m)</label><input id="anchor" type="number" min=".15" max="1.5" step=".05" value=".45"></div>
+<div class="field"><label for="lap">طول وصله/اورلپ (×قطر)</label><input id="lap" type="number" min="20" max="80" step="1" value="40"></div>
+<div class="field"><label for="dsp">فاصله میلگرد توزیع (m)</label><input id="dsp" type="number" min=".1" max=".4" step=".05" value=".2"></div>
+</div></details>
+<div class="ct"><label><input type="checkbox" id="kc" checked> نمایش پله‌ها</label><label><input type="checkbox" id="ks" checked> نمایش دال زیرپله و پاگرد</label><label><input type="checkbox" id="kr" checked> میلگرد اصلی و خم‌ها</label><label><input type="checkbox" id="kb" checked> ریشه و اورلپ</label><label><input type="checkbox" id="kd" checked> میلگرد توزیع</label><label><input type="checkbox" id="kl" checked> اعداد و ابعاد</label><label><input type="checkbox" id="km" checked> خطوط فواصل</label><label><input type="checkbox" id="kf" checked> ارتفاع و تراز طبقه</label><label><input type="checkbox" id="ko"> خطوط ابعاد/چاه</label></div>
+<div class="btns"><button id="build">بازسازی مدل</button></div>
+<div class="sm">چرخش: کشیدن روی مدل — جابه‌جایی: Shift+کشیدن — زوم: چرخ موس یا دو انگشت. تعداد ارتفاع‌ها بین بازوها تا حد امکان مساوی تقسیم می‌شود.</div>
+<div id="warning" class="warn"></div>
+</div>
+<div class="pn cw"><canvas id="c"></canvas><div class="vb"><button id="v1">سه‌بعدی</button><button id="v2">از بالا</button><button id="v3">از روبه‌رو</button><button id="reset">بازنشانی دید</button></div><div class="lg"><span><i style="background:#c9342b"></i>اصلی و خم</span><span><i style="background:#f08a1c"></i>ریشه</span><span><i style="background:#ffe14d"></i>اورلپ</span><span><i style="background:#2f7fd0"></i>توزیع</span></div></div>
+<div class="pn sc"><h2>مشخصات هندسی و برآورد اولیه</h2><table id="t"></table></div>
+<div class="pn"><h2>ملاحظات</h2><ul class="sm">
+<li>این نسخه، هندسه‌ی بازوها و پاگردها را از پارامترهای ورودی می‌سازد؛ حالت ۴ بازو پیرامون چاه مرکزی مدل می‌شود و حالت‌های ۱ تا ۳ به صورت مستقیم یا رفت‌وبرگشتی چیده می‌شوند.</li>
+<li>در مدل مفهومی، کف‌پله‌ها، پیشانی پله، دال شیب‌دار و پاگردها جداگانه نمایش داده می‌شوند. ابعاد چاه واردشده به‌عنوان حداقل در نظر گرفته می‌شود و اگر برای جا شدن کف پله‌ها کافی نباشد، چاه به اندازه‌ی لازم بزرگ‌تر می‌شود (مقدار مؤثر در جدول آمده است).</li>
+<li>میلگردهای قرمز، میلگردهای ریشه/طولی نمایشی هستند و در هر انتها امتداد مهاری شماتیک دارند. قطر، تعداد و طول مهاری در این مدل صرفاً پارامترهای نمایشی‌اند؛ طول مهاری و آرماتورگذاری واقعی باید با محاسبات سازه، بتن، مقاومت مصالح و جزئیات اتصال تعیین شود.</li>
+<li>رنگ‌ها: قرمز میلگرد اصلی با قلاب انتهایی (۱۲Φ)، نارنجی میلگرد ریشه (L شکل)، زرد ناحیه‌ی وصله/اورلپ و آبی میلگرد توزیع Φ۸؛ همگی نمایشی‌اند.</li>
+<li>این خروجی نقشه اجرایی یا محاسبات سازه‌ای نیست. کنترل سرگیر، ضوابط مقررات ملی، آرماتورگذاری، تکیه‌گاه‌ها و ضخامت سازه باید جداگانه توسط طراح بررسی شود.</li>
+</ul></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),fa=(n,d=2)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.05,300);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;scene.add(new THREE.HemisphereLight(0xffffff,0x8898a8,.65));const light=new THREE.DirectionalLight(0xffffff,.85);light.position.set(-6,14,8);light.castShadow=true;light.shadow.mapSize.set(2048,2048);const sc=light.shadow.camera;sc.left=sc.bottom=-9;sc.right=sc.top=9;sc.near=1;sc.far=40;light.shadow.bias=-.0004;scene.add(light);
+const grid=new THREE.GridHelper(24,48,0x7d8a98,0xaab4be);grid.material.transparent=true;grid.material.opacity=.35;scene.add(grid);const gnd=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:.22}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;scene.add(gnd);
+const G={stairs:new THREE.Group(),slabs:new THREE.Group(),rebar:new THREE.Group(),root:new THREE.Group(),dist:new THREE.Group(),labels:new THREE.Group(),dims:new THREE.Group(),floor:new THREE.Group(),lines:new THREE.Group()};Object.values(G).forEach(g=>scene.add(g));
+const mats={tread:new THREE.MeshStandardMaterial({color:0xd8d1c2,side:THREE.DoubleSide}),riser:new THREE.MeshStandardMaterial({color:0xc4bba9,side:THREE.DoubleSide}),slab:new THREE.MeshStandardMaterial({color:0x829bb1,transparent:true,opacity:.72,side:THREE.DoubleSide}),landing:new THREE.MeshStandardMaterial({color:0xbac9d5,side:THREE.DoubleSide}),line:new THREE.LineBasicMaterial({color:0x3e4a56,transparent:true,opacity:.8}),steel:new THREE.MeshStandardMaterial({color:0xc9342b})};
+mats.flr=new THREE.LineBasicMaterial({color:0x12a150,depthTest:false});mats.fl2=new THREE.MeshBasicMaterial({color:0x12a150,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false});mats.dim=new THREE.LineBasicMaterial({color:0xe0641e,depthTest:false});mats.root=new THREE.MeshStandardMaterial({color:0xf08a1c,metalness:.3,roughness:.5});mats.dist=new THREE.MeshStandardMaterial({color:0x2f7fd0});mats.lap=new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.5});mats.steel.metalness=.5;mats.steel.roughness=.4;let RB={};let theta=.82,phi=1.0,dist=9,target=new THREE.Vector3(0,1.5,0);
+function clearGroup(g){while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map){o.material.map.dispose();o.material.dispose()}}}
+function addBox(group,cx,cy,cz,sx,sy,sz,mat,yaw=0){const geo=new THREE.BoxGeometry(sx,sy,sz),m=new THREE.Mesh(geo,mat);m.position.set(cx,cy,cz);m.rotation.y=yaw;m.castShadow=m.receiveShadow=true;group.add(m);return m}
+function addLine(points){const geo=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));G.lines.add(new THREE.Line(geo,mats.line))}
+function addSlopedSlab(start,dir,run,rise,width,thick){
+ // Orthonormal basis: x along the slope, z horizontal across the width, y = normal (no roll for any direction).
+ const v=new THREE.Vector3(dir.x*run,rise,dir.z*run),xa=v.clone().normalize(),za=new THREE.Vector3(-dir.z,0,dir.x),ya=new THREE.Vector3().crossVectors(za,xa).normalize();
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(v.length(),thick,width),mats.slab);
+ mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xa,ya,za));
+ // top face of the slab follows the pitch line; thickness is measured perpendicular to the slope
+ mesh.position.set(start.x+v.x/2-ya.x*thick/2,start.y+v.y/2-ya.y*thick/2,start.z+v.z/2-ya.z*thick/2);
+ mesh.castShadow=mesh.receiveShadow=true;G.slabs.add(mesh);
+}
+function addRod(p1,p2,r,mat,grp=G.rebar){
+ const a=new THREE.Vector3(p1.x,p1.y,p1.z),b=new THREE.Vector3(p2.x,p2.y,p2.z),d=new THREE.Vector3().subVectors(b,a),len=d.length();
+ if(len<.001)return;
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),mat);
+ mesh.position.copy(a).addScaledVector(d,.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;grp.add(mesh);
+}
+function label(text,x,y,z,h,bg,grp=G.labels){const c=document.createElement('canvas'),g=c.getContext('2d'),f='bold 30px Tahoma,Vazirmatn,sans-serif';g.font=f;const w=Math.ceil(g.measureText(text).width)+24;c.width=w;c.height=48;g.font=f;g.direction='rtl';g.fillStyle=bg||'rgba(18,28,40,.85)';g.beginPath();if(g.roundRect)g.roundRect(0,0,w,48,12);else g.rect(0,0,w,48);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,25);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(h*w/48,h,1);sp.position.set(x,y,z);sp.renderOrder=10;grp.add(sp)}
+function dimLine(a,b,text,tk=.12){const l=Math.hypot(b[0]-a[0],b[2]-a[2])||1,tx=-(b[2]-a[2])/l*tk,tz=(b[0]-a[0])/l*tk,add=(p,q)=>{const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p),new THREE.Vector3(...q)]),mats.dim);ln.renderOrder=9;G.dims.add(ln)};add(a,b);[a,b].forEach(p=>add([p[0]-tx,p[1],p[2]-tz],[p[0]+tx,p[1],p[2]+tz]));label(text,(a[0]+b[0])/2,(a[1]+b[1])/2+.14,(a[2]+b[2])/2,.22,'rgba(220,100,30,.95)',G.dims)}
+function addRootBars(start,dir,run,rt,width,thick,count,diam,anchor,landL,lap,dsp){
+ const d=diam/1000,radius=d/2,cover=.035,dd=Math.max(.02,thick-cover-radius),len=Math.hypot(run,rt),sa=rt/len,ca=run/len,k=rt/run;
+ const anc=Math.max(0,Math.min(anchor,landL-.1-sa*dd)),px=-dir.z,pz=dir.x,y0=start.y-ca*dd,sb=sa*dd,hk=Math.max(.05,Math.min(12*d,thick-.07)),lapLen=Math.min(lap*d,len*.9);
+ const P=(s,y,a)=>({x:start.x+dir.x*s+px*a,y,z:start.z+dir.z*s+pz*a});
+ const poly=(pts,r,m,g,key)=>{for(let q=0;q<pts.length-1;q++){addRod(pts[q],pts[q+1],r,m,g);RB[key]+=Math.hypot(pts[q+1].x-pts[q].x,pts[q+1].y-pts[q].y,pts[q+1].z-pts[q].z)}};
+ for(let i=0;i<count;i++){
+  const a=count===1?0:-width/2+.06+i*(width-.12)/(count-1);
+  // main bar: parallel to slope, horizontal in landings, 90deg hooks (bent up) at both ends
+  poly([P(-anc,y0+hk,a),P(-anc,y0,a),P(sb,y0,a),P(run+sb,y0+rt,a),P(run+sb+anc,y0+rt,a),P(run+sb+anc,y0+rt+hk,a)],radius,mats.steel,G.rebar,'main');
+  // root (starter) bar: L-shaped, embedded in the landing, lapped beside the main bar
+  const ra=a+(i<count-1?2*d:-2*d);
+  poly([P(-anc*.6,y0+hk,ra),P(-anc*.6,y0,ra),P(sb,y0,ra),P(sb+lapLen*ca,y0+lapLen*sa,ra)],radius,mats.root,G.root,'root');
+  addRod(P(sb,y0,(a+ra)/2),P(sb+lapLen*ca,y0+lapLen*sa,(a+ra)/2),d*1.6,mats.lap,G.root);
+ }
+ // distribution bars (phi8) across the width, above the main bars
+ for(let s=.12;s<run-.05;s+=dsp){const y=y0+(s-sb)*k+d+.006;poly([P(s,y,-width/2+.06),P(s,y,width/2-.06)],.004,mats.dist,G.dist,'dist');RB.nd++}
+}
+function addFlight(start,dir,n,rise,tread,width,thick,rootCount,rootDia,anchor,landL,lap,dsp,step0,arm){
+ const run=n*tread,yaw=-Math.atan2(dir.z,dir.x),stepThick=.055,riserThick=.045;
+ addSlopedSlab(start,dir,run,n*rise,width,thick);
+ addRootBars(start,dir,run,n*rise,width,thick,rootCount,rootDia,anchor,landL,lap,dsp);
+ for(let j=0;j<n;j++){
+  const s=(j+.5)*tread,x=start.x+dir.x*s,z=start.z+dir.z*s,top=start.y+(j+1)*rise;
+  addBox(G.stairs,x,top-stepThick/2,z,tread+(j===n-1?0:.015),stepThick,width,mats.tread,yaw);
+  const sr=j*tread+.025,rx=start.x+dir.x*sr,rz=start.z+dir.z*sr;
+  addBox(G.stairs,rx,start.y+(j+.5)*rise,rz,riserThick,Math.max(.025,rise-.025),width,mats.riser,yaw);
+  label(fa(step0+j+1,0),x,top+.16,z,.2,'rgba(23,105,170,.9)');
+ }
+ const mx=start.x+dir.x*run/2,mz=start.z+dir.z*run/2,my=start.y+n*rise/2;
+ label('بازو '+fa(arm,0)+' — '+fa(n,0)+' پله',mx,my+.9,mz,.28,'rgba(23,105,170,.95)');
+ label('باکس پله: کف '+fa(tread*100,1)+' × ارتفاع '+fa(rise*100,1)+' × عرض '+fa(width*100,0)+' cm',mx,my+.6,mz,.22);
+ const y=start.y+rise+.03,px=-dir.z,pz=dir.x;addLine([[start.x+px*width/2,y,start.z+pz*width/2],[start.x-px*width/2,y,start.z-pz*width/2]]);
+}
+function build(){
+ Object.values(G).forEach(clearGroup);RB={main:0,root:0,dist:0,nd:0};let stepCount=0;
+ const arms=+$('arms').value,H=+$('height').value,mode=$('mode').value,nA=Math.round(+$('nA').value),nB=Math.round(+$('nB').value),R=mode==='man'?({1:[0],2:[0,2],3:[0,1,2],4:[0,1,2,3]})[arms].reduce((a,sd)=>a+(sd%2?nB:nA),0):Math.round(+$('risers').value),w=+$('width').value,t=+$('tread').value,land=+$('landing').value,ox=+$('openingX').value,oz=+$('openingZ').value,th=+$('slab').value,rootDia=+$('rootDia').value,rootCount=Math.round(+$('rootCount').value),anchor=+$('anchor').value,lap=+$('lap').value,dsp=+$('dsp').value;
+ if(![H,R,w,t,land,ox,oz,th,rootDia,rootCount,anchor,lap,dsp].every(Number.isFinite)||lap<=0||dsp<.05||(mode==='man'&&!(nA>=1&&nB>=1))||H<=0||R<arms||w<=0||t<=0||land<=0||ox<=0||oz<=0||th<=0||rootDia<=0||rootCount<1||anchor<0){$('warning').style.display='block';$('warning').textContent='پارامترها نامعتبرند؛ مقادیر مثبت وارد کنید و تعداد ارتفاع‌ها حداقل برابر تعداد بازوها باشد.';return}
+ // Ring topology: all configurations are subsets of the same four-sided stair.
+ const active=arms===4?[0,1,2,3]:arms===3?[0,1,2]:arms===2?[0,2]:[0];
+ const ns=Array.from({length:arms},(_,i)=>Math.floor(R/arms)+(i<R%arms?1:0));
+ const sideN={};active.forEach((side,i)=>sideN[side]=mode==='man'?(side%2?nB:nA):ns[i]);
+ const rise=H/R;if(mode==='man')$('risers').value=R;$('risers').disabled=mode==='man';$('nA').disabled=$('nB').disabled=mode!=='man';
+ // Landing is never narrower than the flight; it extends outward so it can't intrude into the opening.
+ const L=Math.max(land,w);
+ // The entered tread is honoured: the opening is a minimum and grows if the flights need more length.
+ const xs=active.filter(s=>s%2===0),zs=active.filter(s=>s%2===1);
+ const needX=xs.length?Math.max(...xs.map(s=>sideN[s]))*t:0,needZ=zs.length?Math.max(...zs.map(s=>sideN[s]))*t:0;
+ const runX=Math.max(ox,needX),runZ=Math.max(oz,needZ);
+ const cx=runX+L,cz=runZ+L;
+ const corners=[[-cx/2,cz/2],[cx/2,cz/2],[cx/2,-cz/2],[-cx/2,-cz/2]];
+ const sideDefs=[
+  {a:0,b:1,dx:1,dz:0}, // front
+  {a:1,b:2,dx:0,dz:-1},// right
+  {a:2,b:3,dx:-1,dz:0},// back
+  {a:3,b:0,dx:0,dz:1}  // left
+ ];
+ let volume=0,runRows=[],minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
+ const upd=(x0,x1,z0,z1)=>{minX=Math.min(minX,x0);maxX=Math.max(maxX,x1);minZ=Math.min(minZ,z0);maxZ=Math.max(maxZ,z1)};
+ const landed=new Set();
+ const putLanding=(ci,level)=>{ // each landing (corner + level) is built once
+  const key=ci+'_'+level.toFixed(4);if(landed.has(key))return;landed.add(key);
+  const [x,z]=corners[ci],h=L/2;
+  addBox(G.slabs,x,level-th/2,z,L,th,L,mats.landing);volume+=L*L*th;upd(x-h,x+h,z-h,z+h);label('پاگرد '+fa(L*100,0)+'×'+fa(L*100,0)+' cm',x,level+.35,z,.22,'rgba(90,110,130,.92)');const sx2=Math.sign(x)||1,sz2=Math.sign(z)||1,yy=level+.02,o=h+.2;dimLine([x-h,yy,z+sz2*o],[x+h,yy,z+sz2*o],fa(L*100,0)+' cm');dimLine([x+sx2*o,yy,z-h],[x+sx2*o,yy,z+h],fa(L*100,0)+' cm');
+  addLine([[x-h,level+.03,z-h],[x+h,level+.03,z-h],[x+h,level+.03,z+h],[x-h,level+.03,z+h],[x-h,level+.03,z-h]]);
+ };
+ active.forEach((side,idx)=>{
+  const d=sideDefs[side],A=corners[d.a],B=corners[d.b],n=sideN[side],dx=d.dx,dz=d.dz;
+  const full=Math.hypot(B[0]-A[0],B[1]-A[1]),run=Math.max(.25,full-L),actualTread=run/n;
+  const sx=A[0]+dx*L/2,sz=A[1]+dz*L/2;
+  const baseRise=active.slice(0,idx).reduce((sum,ss)=>sum+sideN[ss]*rise,0),endLevel=baseRise+n*rise;
+  putLanding(d.a,baseRise);putLanding(d.b,endLevel);
+  addFlight({x:sx,y:baseRise,z:sz},{x:dx,z:dz},n,rise,actualTread,w,th,rootCount,rootDia,anchor,L,lap,dsp,stepCount,side+1);stepCount+=n;
+  volume+=Math.hypot(run,n*rise)*w*th;
+  runRows.push({side,n,run,actualTread,baseRise,top:endLevel});
+  {const mxp=sx+dx*run/2,mzp=sz+dz*run/2,pn=-dz,qn=dx,sg=(mxp*pn+mzp*qn)>=0?1:-1,off=w/2+.3;dimLine([sx+pn*sg*off,baseRise+.02,sz+qn*sg*off],[sx+dx*run+pn*sg*off,endLevel+.02,sz+dz*run+qn*sg*off],'طول خالص '+fa(run*100,0)+' cm')}
+  upd(Math.min(sx,sx+dx*run)-w/2,Math.max(sx,sx+dx*run)+w/2,Math.min(sz,sz+dz*run)-w/2,Math.max(sz,sz+dz*run)+w/2);
+  // 2-arm (U) layout: the two flights are not adjacent, so a connecting landing joins them at the same level.
+  const nxt=active[idx+1];
+  if(nxt!==undefined&&sideDefs[nxt].a!==d.b){
+   const c1=corners[d.b],c2=corners[sideDefs[nxt].a],ddx=Math.abs(c2[0]-c1[0]),ddz=Math.abs(c2[1]-c1[1]);
+   const bx=ddx<1e-6?L:ddx-L,bz=ddz<1e-6?L:ddz-L;
+   if(bx>.001&&bz>.001){addBox(G.slabs,(c1[0]+c2[0])/2,endLevel-th/2,(c1[1]+c2[1])/2,bx,th,bz,mats.landing);volume+=bx*bz*th}
+  }
+ });
+ // Effective central void outline (not a solid slab).
+ const yline=.025;
+ addLine([[-runX/2,yline,-runZ/2],[runX/2,yline,-runZ/2],[runX/2,yline,runZ/2],[-runX/2,yline,runZ/2],[-runX/2,yline,-runZ/2]]);
+ const dimX=maxX-minX,dimZ=maxZ-minZ;
+ { // upper floor level (green): slab with the stair well + vertical floor-to-floor height
+  const x0=minX-.4,x1=maxX+.4,z0=minZ-.4,z1=maxZ+.4,fs=new THREE.Shape(),hole=new THREE.Path();
+  fs.moveTo(x0,-z1);fs.lineTo(x1,-z1);fs.lineTo(x1,-z0);fs.lineTo(x0,-z0);fs.lineTo(x0,-z1);
+  hole.moveTo(-runX/2,runZ/2);hole.lineTo(-runX/2,-runZ/2);hole.lineTo(runX/2,-runZ/2);hole.lineTo(runX/2,runZ/2);hole.lineTo(-runX/2,runZ/2);fs.holes.push(hole);
+  const fm=new THREE.Mesh(new THREE.ShapeGeometry(fs),mats.fl2);fm.rotation.x=-Math.PI/2;fm.position.y=H;G.floor.add(fm);
+  const fl=(pts)=>{const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),mats.flr);ln.renderOrder=9;G.floor.add(ln)};
+  fl([[x0,H,z0],[x1,H,z0],[x1,H,z1],[x0,H,z1],[x0,H,z0]]);fl([[-runX/2,H,-runZ/2],[runX/2,H,-runZ/2],[runX/2,H,runZ/2],[-runX/2,H,runZ/2],[-runX/2,H,-runZ/2]]);
+  fl([[x0,0,z1],[x0,H,z1]]);fl([[x0-.12,0,z1],[x0+.12,0,z1]]);fl([[x0-.12,H,z1],[x0+.12,H,z1]]);
+  label('ارتفاع طبقه (کف تا کف): '+fa(H*100,0)+' cm',x0,H/2,z1,.26,'rgba(18,140,75,.95)',G.floor);
+  label('تراز طبقه بالا +'+fa(H*100,0),(x0+x1)/2,H+.12,z1,.2,'rgba(18,140,75,.95)',G.floor);
+ }
+ dimLine([-runX/2,.04,0],[runX/2,.04,0],'چاه '+fa(runX*100,0)+' cm');dimLine([0,.04,-runZ/2],[0,.04,runZ/2],'چاه '+fa(runZ*100,0)+' cm');dimLine([minX,.04,maxZ+.5],[maxX,.04,maxZ+.5],'کل پلان '+fa(dimX*100,0)+' cm');dimLine([maxX+.5,.04,minZ],[maxX+.5,.04,maxZ],'کل پلان '+fa(dimZ*100,0)+' cm');
+ const warns=[];
+ if(runRows.some(r=>r.actualTread<.22||r.actualTread>.38))warns.push('کف واقعی پله در برخی بازوها خارج از محدوده‌ی ۲۲ تا ۳۸ سانتی‌متر است (بازوهایی که تعداد ارتفاع کمتری دارند کف بزرگ‌تر می‌گیرند). مقدار واقعی در جدول آمده است؛ تعداد ارتفاع‌ها یا ابعاد چاه را بازبینی کنید.');
+ if(runX>ox+1e-9||runZ>oz+1e-9)warns.push('برای جا شدن پله‌ها با کف واردشده، چاه پله از مقدار واردشده بزرگ‌تر شد؛ ابعاد مؤثر در جدول آمده است.');
+ if(land<w)warns.push('طول پاگرد از عرض بازو کمتر بود؛ برای هم‌عرضی با بازو، پاگرد برابر عرض بازو در نظر گرفته شد.');
+ if(rootCount>1&&(w-.12)/(rootCount-1)-rootDia/1000<Math.max(.025,rootDia/1000))warns.push('فاصله‌ی آزاد بین میلگردهای ریشه کم است؛ تعداد یا قطر میلگرد را کاهش دهید.');
+ if(arms===3)warns.push('حالت سه‌بازو همان مسیر چهارطرفه با حذف بازوی چهارم است؛ در محل ضلع حذف‌شده، مسیر باز می‌ماند و باید اتصال به تراز طبقه بالا در نقشه معماری مشخص شود.');
+ const warn=warns.join(' ');
+ $('warning').style.display=warn?'block':'none';$('warning').textContent=warn;
+ $('t').innerHTML='<tr><th>پارامتر</th><th>مقدار</th><th>واحد</th></tr>'+
+ `<tr><td>تعداد بازو</td><td>${fa(arms,0)}</td><td>عدد</td></tr><tr><td>تعداد ارتفاع‌ها در بازوهای فعال</td><td>${runRows.map(r=>fa(r.n,0)).join(' / ')}</td><td>عدد</td></tr><tr><td>ارتفاع کف تا کف</td><td>${fa(H)}</td><td>m</td></tr><tr><td>ارتفاع هر پله</td><td>${fa(rise*100,1)}</td><td>cm</td></tr><tr><td>کف پله واردشده</td><td>${fa(t*100,1)}</td><td>cm</td></tr><tr><td>کف واقعی در هر بازو</td><td>${runRows.map(r=>fa(r.actualTread*100,1)).join(' / ')}</td><td>cm</td></tr><tr><td>رابطه راحتی تقریبی ۲h+g (بر اساس کف واقعی)</td><td>${runRows.map(r=>fa(2*rise+r.actualTread,2)).join(' / ')}</td><td>m</td></tr><tr><td>عرض مفید بازو</td><td>${fa(w)}</td><td>m</td></tr><tr><td>طول پاگرد مؤثر</td><td>${fa(L)}</td><td>m</td></tr><tr><td>طول خالص هر بازو بین پاگردها</td><td>${runRows.map(r=>fa(r.run)).join(' / ')}</td><td>m</td></tr><tr><td>ابعاد چاه مرکزی (مؤثر)</td><td>${fa(runX)} × ${fa(runZ)}</td><td>m</td></tr><tr><td>ابعاد حدودی پلان مدل‌شده</td><td>${fa(dimX)} × ${fa(dimZ)}</td><td>m</td></tr><tr><td>میلگرد ریشه نمایشی</td><td>Φ${fa(rootDia,0)} — ${fa(rootCount,0)} عدد در هر بازو</td><td>قطر / تعداد</td></tr><tr><td>طول مهاری نمایشی در هر انتها</td><td>${fa(anchor)}</td><td>m</td></tr><tr><td>طول وصله (اورلپ) ریشه</td><td>${fa(lap,0)}Φ = ${fa(lap*rootDia/10,0)}</td><td>cm</td></tr><tr><td>طول خم (قلاب) انتهایی</td><td>${fa(Math.max(.05,Math.min(12*rootDia/1000,th-.07))*100,0)}</td><td>cm</td></tr><tr><td>میلگرد توزیع Φ۸</td><td>${fa(RB.nd,0)} عدد — ${fa(RB.dist)} m</td><td>—</td></tr><tr><td>طول کل اصلی / ریشه</td><td>${fa(RB.main)} / ${fa(RB.root)}</td><td>m</td></tr><tr><td>وزن تقریبی میلگرد (اصلی+ریشه+توزیع)</td><td>${fa(.00617*(rootDia*rootDia*(RB.main+RB.root)+64*RB.dist),1)}</td><td>kg</td></tr><tr><td>حجم تقریبی دال و پاگردهای مدل‌شده</td><td>${fa(volume)}</td><td>m³</td></tr>`;
+ grid.position.y=gnd.position.y=-th-.003;target.set((minX+maxX)/2,H/2,(minZ+maxZ)/2);dist=Math.max(6,Math.max(dimX,dimZ)*2.3,H*1.8);cameraUpdate();applyVisibility();
+}
+function applyVisibility(){G.stairs.visible=$('kc').checked;G.slabs.visible=$('ks').checked;G.rebar.visible=$('kr').checked;G.root.visible=$('kb').checked;G.dist.visible=$('kd').checked;G.labels.visible=$('kl').checked;G.dims.visible=$('km').checked;G.floor.visible=$('kf').checked;G.lines.visible=$('ko').checked}
+function cameraUpdate(){camera.position.set(target.x+dist*Math.sin(phi)*Math.sin(theta),target.y+dist*Math.cos(phi),target.z+dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(target)}
+['kc','ks','kr','ko','kb','kd','kl','km','kf'].forEach(id=>$(id).onchange=applyVisibility);$('build').onclick=build;
+$('v1').onclick=()=>{theta=.82;phi=1;cameraUpdate()};$('v2').onclick=()=>{theta=0;phi=.015;cameraUpdate()};$('v3').onclick=()=>{theta=0;phi=Math.PI/2;cameraUpdate()};$('reset').onclick=()=>{theta=.82;phi=1;build()};
+['arms','height','risers','width','tread','landing','openingX','openingZ','slab','rootDia','rootCount','anchor','lap','dsp','mode','nA','nB'].forEach(id=>$(id).addEventListener('change',build));
+let pointers=new Map();cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,shift:e.shiftKey})};cv.onpointerup=cv.onpointercancel=e=>pointers.delete(e.pointerId);
+cv.onpointermove=e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId);
+ if(pointers.size>=2){ // two-finger pinch zoom
+  const other=[...pointers].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(old.x-other.x,old.y-other.y),d1=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+  if(d0>0&&d1>0)dist=Math.min(60,Math.max(2,dist*d0/d1));
+ }else{
+  const dx=e.clientX-old.x,dy=e.clientY-old.y;
+  if(e.shiftKey||old.shift){const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),k=dist*.0016;target.addScaledVector(right,-dx*k).addScaledVector(up,dy*k)}
+  else{theta-=dx*.008;phi=Math.min(Math.PI-.03,Math.max(.02,phi-dy*.008))}
+ }
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,shift:e.shiftKey});cameraUpdate()};
+cv.onwheel=e=>{e.preventDefault();dist=Math.min(60,Math.max(2,dist*(1+e.deltaY*.001)));cameraUpdate()};cv.oncontextmenu=e=>e.preventDefault();
+let lastW=0,lastH=0,lastR=0;
+function loop(){const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,2);if(w&&h&&(w!==lastW||h!==lastH||r!==lastR)){lastW=w;lastH=h;lastR=r;renderer.setPixelRatio(r);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}renderer.render(scene,camera);requestAnimationFrame(loop)}
+build();loop();
+</script></main></body></html>
